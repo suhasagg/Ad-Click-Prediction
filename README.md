@@ -185,3 +185,106 @@ Google integration references: [Google Ads reporting](https://developers.google.
 
 **Outputs, failure handling and validation:** Require metric definitions and tolerances before release; no Google auction model or benchmark superiority claimed.
 
+## Meta / Facebook engineering — repository-specific visual gallery
+
+**Offline CTR modeling and Meta aggregate diagnostics.** Historical Spark MLlib classifiers (SVM, Naive Bayes, logistic regression) use Criteo sample data. Meta Insights aggregate reporting can support separate monitoring, not impression-level labels or internal auction models.
+
+Independent proposed adaptations; no live Meta integration, official affiliation, internal architecture or measured outcomes claimed. Validate API version, app review, permissions and platform terms before implementing.
+
+### 01. Offline click model training
+
+![Ad-Click-Prediction: Offline click model training](docs/graphics/meta-facebook/01-offline-click-model-training.svg)
+
+**Concept and step-by-step workflow:** Load authorized labeled data, partition before fitting transformations, encode features and compare classifiers on future held-out data where timestamps exist.
+
+**Diagram reading guide:** Licensed click dataset → Chronological split → Encode features → Train baselines → Holdout evaluation. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse Spark MLlib baselines and Criteo schema; add versioned preprocessing and explicit split manifest.
+
+**Expected outputs, failure handling and validation:** Reject leakage and missing data; if timestamp absent, document limitation rather than fabricate chronological split.
+
+### 02. CTR feature lineage graph
+
+![Ad-Click-Prediction: CTR feature lineage graph](docs/graphics/meta-facebook/02-ctr-feature-lineage-graph.svg)
+
+**Concept and step-by-step workflow:** Track feature definitions, source checksum, training partition and evaluation/calibration provenance to reproduce every output.
+
+**Diagram reading guide:** Model version → Feature snapshot; Feature snapshot → Data partition; Data partition → Click label; Model version → Calibration artifact; Model version → Metric record. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Add proposed metadata registry/graph around existing Spark training, not a claim of implemented GraphRAG.
+
+**Expected outputs, failure handling and validation:** Test train/test separation and version integrity; no Meta private feature access.
+
+### 03. Classifier comparison branches
+
+![Ad-Click-Prediction: Classifier comparison branches](docs/graphics/meta-facebook/03-classifier-comparison-branches.svg)
+
+**Concept and step-by-step workflow:** Train all baseline classifiers using comparable features, tune on validation only and compare common holdout. Calibrate scores separately if needed.
+
+**Diagram reading guide:** Identical training split → Logistic regression; Identical training split → Naive Bayes; Identical training split → SVM; Logistic regression → Common holdout comparison; Naive Bayes → Common holdout comparison; SVM → Common holdout comparison. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse existing classifiers; add shared evaluation and calibration layer.
+
+**Expected outputs, failure handling and validation:** No invented metrics; raw SVM score is not a click probability.
+
+### 04. Probability calibration timeline
+
+![Ad-Click-Prediction: Probability calibration timeline](docs/graphics/meta-facebook/04-probability-calibration-timeline.svg)
+
+**Concept and step-by-step workflow:** Fit calibration on data not used for base training, transform scores to probabilities and evaluate calibration on untouched test set.
+
+**Diagram reading guide:** Train base model → Held-out calibration fit → Independent test → Reliability review → Drift monitoring. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Extend existing model output interface and store calibration version and training prevalence.
+
+**Expected outputs, failure handling and validation:** Test out-of-range probability and drift; no live bidding action.
+
+### 05. Placement aggregate diagnostic contract
+
+![Ad-Click-Prediction: Placement aggregate diagnostic contract](docs/graphics/meta-facebook/05-placement-aggregate-diagnostic-contract.svg)
+
+**Concept and step-by-step workflow:** Retrieve allowed aggregate click/impression fields with compatible breakdowns, compute defined ratios and compare reporting trends separately from labeled training data.
+
+**Diagram reading guide:** Authorized Meta Insights → Placement and time grain → Reconcile clicks and impressions → Aggregate CTR diagnostic → Review. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Add read-only Marketing API report adapter and diagnostics table; do not join report totals to individual training rows.
+
+**Expected outputs, failure handling and validation:** Reject incompatible metric definitions; no private auction data or impression labels inferred.
+
+### 06. Sparse click evaluation board
+
+![Ad-Click-Prediction: Sparse click evaluation board](docs/graphics/meta-facebook/06-sparse-click-evaluation-board.svg)
+
+**Concept and step-by-step workflow:** Evaluate probability quality and sparse-class discrimination on representative holdout, account for subsampling and report undefined metrics.
+
+**Diagram reading guide:** Independent dimensions: Log loss; Brier score; PR-AUC; Calibration error; Prevalence; Drift. No measured values are implied.
+
+**How to adapt the current repository:** Add evaluation wrapper around Spark outputs with explicit metric contracts and sampling metadata.
+
+**Expected outputs, failure handling and validation:** Use calibrated probabilities where needed; no claimed Meta CTR benchmark.
+
+### 07. Sampling and model decision limits
+
+![Ad-Click-Prediction: Sampling and model decision limits](docs/graphics/meta-facebook/07-sampling-and-model-decision-limits.svg)
+
+**Concept and step-by-step workflow:** Track class sampling and correct calibration only where justified; keep model recommendation offline and explicitly separate from ad delivery or bid mutation.
+
+**Diagram reading guide:** Offline dataset → Sampling policy; Sampling policy → Classifier score; Classifier score → Calibrated probability; Calibrated probability → Human model review; Human model review → No live bid action. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse historical sample workflow; add prevalence metadata and review gate, no write adapter.
+
+**Expected outputs, failure handling and validation:** Subsampled click rate is not population CTR; reject unsupported deployment claims.
+
+### 08. Reproducibility and regression
+
+![Ad-Click-Prediction: Reproducibility and regression](docs/graphics/meta-facebook/08-reproducibility-and-regression.svg)
+
+**Concept and step-by-step workflow:** Pin data, feature versions, split, random seed and parameters; repeat fit and compare metrics within defined tolerance before review.
+
+**Diagram reading guide:** Dataset checksum → Feature version → Seeded model fit → Holdout metrics → Reviewer decision. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Add reproducibility manifest and mock Meta aggregate diagnostic tests; preserve original code.
+
+**Expected outputs, failure handling and validation:** No measured Facebook model performance or production deployment claim.
+
+Official references: [Meta Marketing API](https://developers.facebook.com/docs/marketing-api/) · [Graph API](https://developers.facebook.com/docs/graph-api/overview/) · [Meta developer documentation](https://developers.facebook.com/docs/).
