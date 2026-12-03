@@ -35,34 +35,86 @@ The rows are chronologically ordered.
 3) Model created from the training data after making a 70-15-15 split for the training, validation, and testing set, respectively.
 5) Iterations are performed on each three algorithms to generate the model with best parameters.
 
-## Google Ads modernization — conceptual visual gallery
+## Google Ads engineering — repository-specific visual design gallery
 
-The following diagrams propose an independent modernization of this historical advertising project. They are **not** descriptions of implemented Google Ads connectors, GraphRAG functionality, deployed services or measured results. Existing code is unchanged.
+CTR model evaluation and feature lineage. Historical Spark MLlib SVM, Naive Bayes and logistic regression project uses Criteo sample data; proposed Google Ads adaptation is offline, not an auction or live bidding system. These ten diagrams describe independent conceptual proposals; they do not claim Google integration, deployment, measured results or affiliation.
 
-### Proposed modernization architecture
+### 01. Offline CTR training
 
-![Proposed modernization architecture](docs/graphics/google-ads/01-system-architecture.svg)
+![Ad-Click-Prediction: Offline CTR training](docs/graphics/google-ads/01-system-architecture.svg)
 
-### Proposed relationship graph
+**Concept and architecture.** Retain the historical baseline classifiers; isolate train/validation/test before fitting encoders.
 
-![Proposed relationship graph](docs/graphics/google-ads/02-knowledge-graph.svg)
+**How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Licensed click dataset; Chronological split; Feature encoding; Model training; Holdout evaluation.
 
-### Data ingestion and processing
+### 02. Feature lineage graph
 
-![Data ingestion and processing](docs/graphics/google-ads/03-data-pipeline.svg)
+![Ad-Click-Prediction: Feature lineage graph](docs/graphics/google-ads/02-knowledge-graph.svg)
 
-### Offline evaluation and reliability
+**Concept and architecture.** Track source, feature transforms and evaluation splits; prevent label leakage.
 
-![Offline evaluation and reliability](docs/graphics/google-ads/04-evaluation.svg)
+**How to read it.** Nodes are domain components; arrows identify proposed dependencies or associations. Components: Model version; Feature snapshot; Training partition; Click label; Calibration model; Evaluation record.
 
-### Privacy and governance
+### 03. Classifier comparison
 
-![Privacy and governance](docs/graphics/google-ads/05-governance.svg)
+![Ad-Click-Prediction: Classifier comparison](docs/graphics/google-ads/03-data-pipeline.svg)
 
-### Advertising use-case walkthrough
+**Concept and architecture.** Compare on identical held-out data; calibrate scores where required.
 
-![Advertising use-case walkthrough](docs/graphics/google-ads/06-use-case.svg)
+**How to read it.** Branches show distinct inputs or analyses that converge for a checked result. Components: Same training split; Logistic regression; Naive Bayes; SVM; Holdout comparison.
 
-### Google Cloud target architecture
+### 04. Temporal holdout protocol
 
-![Google Cloud target architecture](docs/graphics/google-ads/07-cloud-deployment.svg)
+![Ad-Click-Prediction: Temporal holdout protocol](docs/graphics/google-ads/04-evaluation.svg)
+
+**Concept and architecture.** Time-ordered splits better approximate changing traffic; avoid random leakage across time.
+
+**How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Training days; Validation days; Calibration split; Future holdout; Drift monitoring.
+
+### 05. CTR metric board
+
+![Ad-Click-Prediction: CTR metric board](docs/graphics/google-ads/05-governance.svg)
+
+**Concept and architecture.** Choose metrics for sparse clicks and probability quality; no numeric results invented.
+
+**How to read it.** Compare separate criteria; cells are not measurements. Components: Log loss; Brier score; PR-AUC; Calibration error; Coverage; Feature drift.
+
+### 06. Google input boundaries
+
+![Ad-Click-Prediction: Google input boundaries](docs/graphics/google-ads/06-use-case.svg)
+
+**Concept and architecture.** Google aggregate reporting is not impression-level auction training data.
+
+**How to read it.** Sources are separated from mapping and analysis outputs. Components: Authorized Criteo data; Ads aggregate metrics; Approved feature tables; Separate data contracts; Offline evaluation; Review report.
+
+### 07. Probability calibration
+
+![Ad-Click-Prediction: Probability calibration](docs/graphics/google-ads/07-cloud-deployment.svg)
+
+**Concept and architecture.** Never interpret uncalibrated SVM scores as direct click probabilities.
+
+**How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Raw model score; Held-out calibration fit; Calibrated probability; Reliability assessment; Reject unstable model.
+
+### 08. Class imbalance handling
+
+![Ad-Click-Prediction: Class imbalance handling](docs/graphics/google-ads/08-domain-scenario.svg)
+
+**Concept and architecture.** Subsampling changes observed click prevalence; account for it when estimating probabilities.
+
+**How to read it.** Compare separate criteria; cells are not measurements. Components: Sampling ratio; Class weights; Train distribution; Holdout distribution; Calibration correction; Baseline comparison.
+
+### 09. Model decision limits
+
+![Ad-Click-Prediction: Model decision limits](docs/graphics/google-ads/09-domain-controls.svg)
+
+**Concept and architecture.** CTR prediction is not a bidding strategy or conversion optimization engine.
+
+**How to read it.** Nodes are domain components; arrows identify proposed dependencies or associations. Components: Offline CTR model; Predicted score; Human model review; Feature restrictions; No live bid execution.
+
+### 10. Regression and reproducibility
+
+![Ad-Click-Prediction: Regression and reproducibility](docs/graphics/google-ads/10-domain-validation.svg)
+
+**Concept and architecture.** Record versioned fixtures and metrics before considering any deployment.
+
+**How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Dataset checksum; Feature version; Seeded training; Temporal metric comparison; Model review.
